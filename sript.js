@@ -1,14 +1,16 @@
-// ---------- Certificate / Offer Letter viewer ----------
+// ---------- Full-screen viewer (certificates, offer letter, project photos) ----------
 var viewerItems = [];
 var viewerIndex = 0;
+var lightbox = document.getElementById('certLightbox');
 
-function buildViewerItems(){
-  viewerItems = [];
+function getDocItems(){
+  var items = [];
   document.querySelectorAll('.cert-card, .offer-doc').forEach(function(node){
     var m = (node.getAttribute('onclick') || '').match(/,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)\s*$/);
     var img = node.querySelector('img');
-    if (m && img) viewerItems.push({ src: img.src, title: m[1], issuer: m[2] });
+    if (m && img) items.push({ src: img.src, title: m[1], issuer: m[2] });
   });
+  return items;
 }
 
 function showViewerItem(i){
@@ -30,21 +32,31 @@ function setZoom(on){
   document.getElementById('lbZoom').textContent = on ? 'Zoom −' : 'Zoom +';
 }
 
-function openCert(src, title, issuer){
-  if (!viewerItems.length) buildViewerItems();
-  var idx = viewerItems.findIndex(function(it){ return it.src === src; });
-  if (idx < 0){
-    viewerItems.push({ src: src, title: title, issuer: issuer });
-    idx = viewerItems.length - 1;
-  }
-  showViewerItem(idx);
-  document.getElementById('certLightbox').classList.add('open');
+function openViewer(items, index){
+  viewerItems = items;
+  showViewerItem(index);
+  lightbox.classList.add('open');
   document.body.style.overflow = 'hidden';
+  // go full screen straight away (must happen inside the click handler)
+  if (lightbox.requestFullscreen && !document.fullscreenElement){
+    lightbox.requestFullscreen().catch(function(){});
+  }
+}
+
+// View Certificate / View Offer Letter
+function openCert(src, title, issuer){
+  var items = getDocItems();
+  var idx = items.findIndex(function(it){ return it.src === src; });
+  if (idx < 0){
+    items.push({ src: src, title: title, issuer: issuer });
+    idx = items.length - 1;
+  }
+  openViewer(items, idx);
 }
 
 function closeCert(){
   if (document.fullscreenElement) document.exitFullscreen();
-  document.getElementById('certLightbox').classList.remove('open');
+  lightbox.classList.remove('open');
   document.body.style.overflow = '';
 }
 
@@ -63,22 +75,54 @@ document.getElementById('lbOpen').addEventListener('click', function(){
   });
 });
 
-var lbFull = document.getElementById('lbFull');
-if (!document.documentElement.requestFullscreen){
-  lbFull.style.display = 'none';          // e.g. iPhone Safari – popup is already full screen
-} else {
-  lbFull.addEventListener('click', function(){
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.getElementById('certLightbox').requestFullscreen();
-  });
-}
+// Pressing Esc in full screen exits full screen – close the viewer too
+document.addEventListener('fullscreenchange', function(){
+  if (!document.fullscreenElement && lightbox.classList.contains('open')) closeCert();
+});
 
 document.addEventListener('keydown', function(e){
-  var open = document.getElementById('certLightbox').classList.contains('open');
+  var open = lightbox.classList.contains('open');
   if (e.key === 'Escape') closeCert();
   if (open && e.key === 'ArrowLeft') showViewerItem(viewerIndex - 1);
   if (open && e.key === 'ArrowRight') showViewerItem(viewerIndex + 1);
 });
+
+// ---------- Project photo galleries ----------
+// Click a small photo -> it becomes the big photo.
+// Click the big photo -> it opens full screen (use arrows to browse the rest).
+function setupGallery(thumbSelector, mainId, projectName){
+  var main = document.getElementById(mainId);
+  var thumbs = Array.prototype.slice.call(document.querySelectorAll(thumbSelector));
+  if (!main || !thumbs.length) return;
+
+  var items = thumbs.map(function(t, i){
+    return {
+      src: t.src,
+      title: projectName + ' — ' + (t.title || 'Photo ' + (i + 1)),
+      issuer: 'Project photo ' + (i + 1) + ' of ' + thumbs.length
+    };
+  });
+
+  function select(i){
+    main.src = thumbs[i].src;
+    thumbs.forEach(function(t){ t.classList.remove('active'); });
+    thumbs[i].classList.add('active');
+  }
+
+  thumbs.forEach(function(t, i){
+    t.addEventListener('click', function(){ select(i); });
+  });
+
+  main.style.cursor = 'zoom-in';
+  main.setAttribute('title', 'Click to view full screen');
+  main.addEventListener('click', function(){
+    var idx = thumbs.findIndex(function(t){ return t.src === main.src; });
+    openViewer(items, idx < 0 ? 0 : idx);
+  });
+}
+
+setupGallery('.gallery-thumbs img', 'galleryMain', 'Bluetooth Controlled Car');
+setupGallery('.tf-thumbs img', 'tfMain', 'TaskFlow');
 
 // ---------- Typing animation for the hero name ----------
 (function(){
@@ -106,15 +150,6 @@ document.addEventListener('keydown', function(e){
     }
   }, 500);
 })();
-
-// ---------- TaskFlow screenshot thumbnails ----------
-document.querySelectorAll('.tf-thumbs img').forEach(function(thumb){
-  thumb.addEventListener('click', function(){
-    document.getElementById('tfMain').src = thumb.src;
-    document.querySelectorAll('.tf-thumbs img').forEach(function(i){ i.classList.remove('active'); });
-    thumb.classList.add('active');
-  });
-});
 
 // ---------- Highlight the current section in the navbar ----------
 (function(){

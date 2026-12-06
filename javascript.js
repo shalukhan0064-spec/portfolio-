@@ -43,6 +43,7 @@ function openCert(src, title, issuer){
 }
 
 function closeCert(){
+  if (document.fullscreenElement) document.exitFullscreen();
   document.getElementById('certLightbox').classList.remove('open');
   document.body.style.overflow = '';
 }
@@ -61,6 +62,16 @@ document.getElementById('lbOpen').addEventListener('click', function(){
     window.open(URL.createObjectURL(b), '_blank');
   });
 });
+
+var lbFull = document.getElementById('lbFull');
+if (!document.documentElement.requestFullscreen){
+  lbFull.style.display = 'none';          // e.g. iPhone Safari – popup is already full screen
+} else {
+  lbFull.addEventListener('click', function(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.getElementById('certLightbox').requestFullscreen();
+  });
+}
 
 document.addEventListener('keydown', function(e){
   var open = document.getElementById('certLightbox').classList.contains('open');

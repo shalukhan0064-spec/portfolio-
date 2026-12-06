@@ -394,3 +394,7 @@
   .lightbox-imgwrap.zoomed img{ width:190%; max-width:none; max-height:none; margin:0 auto; }
   .lightbox-caption{ background:#0a0d1c; border-top:1px solid var(--border); padding:12px 22px; }
   @media (max-width:700px){ .lightbox-imgwrap{ padding:10px 8px 0; } }
+
+/* project photos: big photo opens full screen */
+.gallery-main, .browser-frame img{ cursor:zoom-in; }
+.gallery-thumbs img, .tf-thumbs img{ cursor:pointer; }

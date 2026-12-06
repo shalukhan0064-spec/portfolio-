@@ -404,14 +404,26 @@
 </a>
 
 <div class="lightbox" id="certLightbox" onclick="if(event.target===this) closeCert()">
+  <button type="button" class="lb-nav prev" id="lbPrev" aria-label="Previous">&#8249;</button>
+  <button type="button" class="lb-nav next" id="lbNext" aria-label="Next">&#8250;</button>
   <div class="lightbox-inner">
     <div class="lightbox-close" onclick="closeCert()">
       <svg viewBox="0 0 24 24" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg>
     </div>
-    <img id="lightboxImg" src="" alt="Certificate">
+    <div class="lightbox-imgwrap" id="lbImgWrap">
+      <img id="lightboxImg" src="" alt="Certificate" title="Click to zoom">
+    </div>
     <div class="lightbox-caption">
-      <h4 id="lightboxTitle"></h4>
-      <div class="issuer" id="lightboxIssuer"></div>
+      <div class="lb-text">
+        <h4 id="lightboxTitle"></h4>
+        <div class="issuer" id="lightboxIssuer"></div>
+      </div>
+      <div class="lb-actions">
+        <span class="lb-count" id="lbCount"></span>
+        <button type="button" class="btn outline small" id="lbZoom">Zoom +</button>
+        <button type="button" class="btn outline small" id="lbOpen">Open full size ↗</button>
+        <a class="btn primary small" id="lbDownload" download="certificate.jpg">Download ⬇</a>
+      </div>
     </div>
   </div>
 </div>

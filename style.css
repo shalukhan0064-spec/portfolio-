@@ -375,3 +375,22 @@
   .lb-nav:hover{ border-color:var(--blue); background:rgba(91,140,255,0.25); }
   .lb-nav.prev{ left:16px; } .lb-nav.next{ right:16px; }
   @media (max-width:700px){ .lb-nav{ top:auto; bottom:16px; transform:none; } }
+
+  /* ---------------- LIGHTBOX: FULL SCREEN ---------------- */
+  .lightbox{ padding:0; background:#03040a; }
+  .lightbox-inner{
+    max-width:none; width:100%; height:100%; max-height:none; border:none; border-radius:0;
+    background:#03040a;
+  }
+  .lightbox-imgwrap{
+    flex:1; min-height:0; max-height:none; background:#03040a;
+    display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:14px 70px 0;
+  }
+  .lightbox-imgwrap img{
+    width:auto; height:auto; max-width:100%; max-height:calc(100vh - 110px);
+    margin:auto; object-fit:contain; border-radius:6px; background:#fff;
+  }
+  .lightbox-imgwrap.zoomed{ align-items:flex-start; justify-content:flex-start; }
+  .lightbox-imgwrap.zoomed img{ width:190%; max-width:none; max-height:none; margin:0 auto; }
+  .lightbox-caption{ background:#0a0d1c; border-top:1px solid var(--border); padding:12px 22px; }
+  @media (max-width:700px){ .lightbox-imgwrap{ padding:10px 8px 0; } }
